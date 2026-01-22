@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Teaser Ritual</title>
+<style>
+@font-face { 
+  font-family: "GloriaHallelujah"; 
+  src: url("gloriahallelujah.ttf") format("truetype"); 
+}
+html, body {
+  margin:0; padding:0; width:100%; height:100%;
+  background:#000; overflow:hidden; cursor:none; user-select:none;
+  font-family:"GloriaHallelujah", cursive;
+}
+#breath {
+  position:fixed; inset:0;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.8) 60%, rgba(0,0,0,1) 100%);
+  animation:breathe 6s ease-in-out infinite;
+  pointer-events:none; z-index:0;
+}
+@keyframes breathe {
+  0%{opacity:0.6; filter:brightness(1);}
+  50%{opacity:0.85; filter:brightness(0.9);}
+  100%{opacity:0.6; filter:brightness(1);}
+}
+#container {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  text-align:center; max-width:90vw; z-index:2;
+}
+.frase { opacity:0; transition:opacity 0.6s ease-in-out; }
+.linea { font-size:clamp(2rem,4vw,5rem); line-height:1.35; white-space:nowrap; }
+.star {
+  position:absolute; border-radius:50%; opacity:0.8;
+  animation:twinkle var(--speed) infinite alternate;
+  z-index:1; box-shadow:0 0 10px var(--color);
+}
+@keyframes twinkle {
+  from { opacity:0.3; transform:scale(0.9); }
+  to   { opacity:1;   transform:scale(1.2); }
+}
+#advertencia {
+  position:fixed; bottom:10vh; left:50%; transform:translateX(-50%);
+  display:none; z-index:2; text-align:center;
+}
+#advertencia .texto {
+  font-size:clamp(1.6rem,3vw,4rem);
+  color:#ff4d4d; opacity:0.95;
+  text-shadow:0 0 10px rgba(255,77,77,0.8);
+}
+#final {
+  position:fixed; inset:0; display:none;
+  align-items:center; justify-content:center;
+  background:#000; z-index:3;
+}
+#final .texto {
+  font-size:clamp(3rem,6vw,8rem);
+  color:#ff2d2d; letter-spacing:0.08em;
+  text-shadow:0 0 12px rgba(255,45,45,0.6);
+}
+</style>
+</head>
+<body>
+<div id="breath"></div>
+<audio id="musica" src="cajamusical.mp3" autoplay loop muted></audio>
+<div id="container"></div>
+<div id="advertencia"><div class="texto">¡HUYE... NO LO ESCUCHES!</div></div>
+<div id="final"><div class="texto">YA TE VIO</div></div>
+
+<script>
+const frases = [
+  "Únete ahora… El quiere verte feliz.","Acércate… no tengas miedo, estamos contigo.",
+  "Síguenos… El ya abrió la puerta.","No lo pienses… El quiere que juegues otra vez.",
+  "Confía en mí… El te mostrará la verdad.","Ríe conmigo… El quiere escucharte.",
+  "Únete… El prometió que no dolerá.","No huyas… El quiere que estés cerca.",
+  "Síguenos… El quiere que lo sientas ahora.","Acércate… El tiene un regalo para ti.",
+  "Juega conmigo… El quiere verte sonreír.","No cierres los ojos… El quiere verlos brillar.",
+  "Algo está por suceder… y tú debes estar aquí.","El me dijo que pronto todo cambiará.",
+  "Se acerca el momento… ¿estás listo?","Muy pronto verás lo que nadie más ha visto.",
+  "El me contó que algo grande viene hacia ti.","Ya casi llega… no te vayas ahora.",
+  "El me dijo que pronto abrirás los ojos.","Algo nuevo está naciendo… y tú eres parte.",
+  "El me pidió que te prepare… porque ya viene.","El me dijo que la hora se acerca."
+];
+const advertencias = [
+  "¡NO TE QUEDES, YA TE MARCÓ!","¡CIERRA LOS OJOS, TE VERÁ ADENTRO!",
+  "¡HUYE, EL TIEMPO SE TERMINA!","¡NO LO CREAS, TE HARÁ OLVIDARTE!",
+  "¡ESCAPA, YA SABE TU NOMBRE!","¡NO LO MIRES, TE QUITARÁ LA LUZ!",
+  "¡NO LO SIGAS, NO HAY REGRESO!"
+];
+const colores = ["#ff4d4d","#4d94ff","#4dff4d","#ffff4d","#ff4dff","#ff944d","#66e0ff","#ffd166"];
+function mezclar(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+const container=document.getElementById("container"); let index=0,ciclos=0;
+function escribirFrase(texto,el,done){let i=0;(function escribir(){if(i>=texto.length){if(done)done();return;}const span=document.createElement("span");span.textContent=(texto[i]===" "?"\u00A0":texto[i]);span.style.color=colores[Math.floor(Math.random()*colores.length)];span.style.display="inline-block";span.style.transform=`rotate(${(Math.random()-0.5)*8}deg) translateY(${(Math.random()-0.5)*3}px)`;el.appendChild(span);i++;setTimeout(escribir,55+Math.random()*45);})();}
+function mostrarFrase(){if(index===0)mezclar(frases);if(index>=frases.length){index=0;ciclos++;if(ciclos===3){activarFinal();return;}}const texto=frases[index++];const bloque=document.createElement("div");bloque.className="frase";const linea=document.createElement("div");linea.className="linea";bloque.appendChild(linea);container.appendChild(bloque);requestAnimationFrame(()=>{bloque.style.opacity=1;});escribirFrase(texto,linea,()=>{setTimeout(()=>{bloque.style.opacity=0;setTimeout(()=>{bloque.remove();if(ciclos<3)mostrarFrase();},600);},2200);});}
+const stars=[];const totalStars=200;
+function crearEstrellas(){for(let i=0;i<totalStars;i++){const s=document.createElement("div");s.className="star";const size=5+Math.random()*6;s.style.width=size+"px";s.style.height=size+"px";const color=colores[Math.floor(Math.random()*colores.length)];s.style.setProperty("--color",color);s.style.backgroundColor=color;const speed=(1+Math.random()*3).toFixed(2)+"s";s.style.setProperty("--speed",speed);s.style.left=Math.random()*window.innerWidth+"px";s.style.top=Math.random()*window.innerHeight+"px";document.body.appendChild(s);stars.push(s);}} 
+const adv=document.getElementById("advertencia");
+function mostrarAdvertencia(){adv.querySelector(".texto").textContent=advertencias[Math.floor(Math.random()*advertencias.length)];adv.style.display="block";setTimeout(()=>{adv.style.display="none";},2000);}
+setInterval(()=>{if(ciclos<3)mostrarAdvertencia();},12000);
+const final=document.getElementById("final");
+function activarFinal(){const musica=document.getElementById("musica");try{musica.pause();}catch(e){}final.style.display="flex";container.innerHTML="";adv.style.display="none";}
+function iniciarMusica(){const musica=document.getElementById("musica");musica.play().then(()=>{setTimeout(()=>{musica.muted=false;musica.volume=0.7;},800);}).catch(()=>{musica.muted=true;});}
+window.addEventListener("load",()=>{crearEstrellas();iniciarMusica();mostrarFrase();});
+window.addEventListener("resize",()=>{stars.forEach(s=>{s.style.left=Math.random()*window.innerWidth+"px";s.style.top=Math.random()*window.innerHeight+"px";});});
+</script>
+</body>
+</html>

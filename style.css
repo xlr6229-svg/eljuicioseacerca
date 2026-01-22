@@ -1,0 +1,73 @@
+@font-face {
+  font-family: 'VCR';
+  src: url('fonts/VCR_OSD_MONO_1.001.ttf');
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: 'VCR', monospace;
+  height: 100vh;
+  overflow: hidden;
+  cursor: none;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* TEXTO CENTRAL */
+#text {
+  position: relative;
+  z-index: 2;
+  max-width: 80%;
+  text-align: center;
+
+  font-size: 2.2vw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  opacity: 0;
+  transition: opacity 2s ease-in-out;
+
+  text-shadow:
+    2px 2px 0 rgba(0,0,0,0.9),
+   -1px -1px 0 rgba(255,255,255,0.1);
+}
+
+/* === FONDO PASTEL GHOST === */
+body::after {
+  content: "";
+  position: fixed;
+  inset: -30%;
+  z-index: 1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(circle at 20% 30%, rgba(180,140,255,0.55), transparent 60%),
+    radial-gradient(circle at 80% 25%, rgba(120,200,255,0.45), transparent 60%),
+    radial-gradient(circle at 50% 75%, rgba(255,160,210,0.35), transparent 65%),
+    radial-gradient(circle at 70% 60%, rgba(140,220,190,0.25), transparent 60%);
+
+  filter: blur(140px);
+  animation: ghostMove 35s infinite alternate ease-in-out;
+}
+
+/* MOVIMIENTO LENTO */
+@keyframes ghostMove {
+  0% {
+    transform: translate(0,0) scale(1);
+  }
+  50% {
+    transform: translate(-5%, 4%) scale(1.05);
+  }
+  100% {
+    transform: translate(5%, -6%) scale(1.08);
+  }
+}
